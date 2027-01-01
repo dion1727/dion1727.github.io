@@ -1,0 +1,10 @@
+{
+  "radius": {"policy": "scale", "scale": [0,2,4,8,10,12,14,16,20,22,25,28,36,50,100], "tolerance":1},
+  "shadow": {"policy":"any"},
+  "glass": {"allow":true},
+  "gradients": {"allow":true},
+  "fonts": {"display":["DM Sans"],"body":["DM Sans"],"mono":["DM Mono"]},
+  "motion":{"requireReducedMotion":true,"allowBounce":true,"allowUniformReveal":false},
+  "icons":{"allowEmoji":false,"allowSparkles":true},
+  "thresholds":{"maxScore":25,"min":"P2"}
+}

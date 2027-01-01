@@ -1,0 +1,20 @@
+/* The preview button remains the only hit area. Its original image and
+   zoom control keep their native focus, click and accessibility semantics. */
+.liquid-drag, .liquid-drag__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.liquid-drag {
+  overflow: hidden;
+  border-radius: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.liquid-drag__canvas { display: none }
+#project-rail[data-liquid] .preview { cursor: grab; touch-action: pan-y pinch-zoom }
+#project-rail[data-liquid] .preview:active { cursor: grabbing }
+#project-rail[data-liquid] .project:has(.preview:active) { transform: none }
+#project-rail[data-liquid] .zoom { cursor: zoom-in }

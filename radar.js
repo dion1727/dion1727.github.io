@@ -1,167 +1,319 @@
 'use strict';
-/* Public GitHub activity. Daily calendar count comes ONLY from public contribution
-   calendar or its synced cache. Commit details are separate, partial public data. */
-(()=>{
- const $=id=>document.getElementById(id);
- const user='dion1727', DAY=86400000,columns=53;
- let daysByDate=new Map(),hasCalendar=false,calendarMode='full',selectedDate='',recent=[];
- const calendar=$('heatmap'),months=$('calendar-months'),notice=$('calendar-notice');
- const valid=o=>o&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&Number.isInteger(+o.count)&&+o.count>=0;
- const iso=ms=>new Date(ms).toISOString().slice(0,10);
- const niceDate=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
- const detailsLink=day=>'https://github.com/'+user+'?tab=overview&from='+day+'&to='+day;
- const clean=t=>String(t||'').replace(/\s+/g,' ').trim();
- const eventTypes={PushEvent:'Push',PullRequestEvent:'Pull request',IssuesEvent:'Issue',CreateEvent:'New branch / tag',ReleaseEvent:'Release',IssueCommentEvent:'Comment',WatchEvent:'Star',ForkEvent:'Fork'};
- const counts=()=>{
-   let total=0,active=0;for(const [date,row] of daysByDate){if(date>=iso(Date.now()-364*DAY) && date<=iso(Date.now())){total+=row.count;if(row.count>0)active++;}}
-   $('contribution-total').textContent=hasCalendar?total.toLocaleString('id-ID'):'—';
-   $('contribution-count-label').textContent=calendarMode==='partial'?'KNOWN COMMITS':'CONTRIBUTIONS';
-   $('active-days').textContent=hasCalendar?active:'—';
- };
- function dayEntries(date){return recent.filter(e=>e.date===date).slice(0,5);}
- function showDate(date,persist=true){
-   if(persist)selectedDate=date;
-   const row=daysByDate.get(date);
-   const label=$('selected-day'),count=$('selected-count'),eventBox=$('selected-activity');
-   label.textContent=niceDate(date);
-   count.textContent=!hasCalendar?'Contribution counts have not synced yet.':row?(row.count+(calendarMode==='partial'?' known public commits (partial)':' GitHub contributions')):'No confirmed count available for this date.';
-   $('selected-github').href=detailsLink(date);
-   eventBox.replaceChildren();
-   const selected=dayEntries(date);
-   if(selected.length){
-     for(const e of selected){
-       const row=document.createElement('div');
-       const tag=document.createElement('span');tag.textContent=e.kind+' · '+e.repo+' · ';
-       row.append(tag);
-       const link=document.createElement('a');link.textContent=e.title;link.href=e.url;link.target='_blank';link.rel='noopener noreferrer';
-       row.append(link);eventBox.append(row);
-     }
-     const note=document.createElement('p');note.textContent='Shown: available public commits/events, not a complete contribution breakdown.';eventBox.append(note);
-   }else{
-     const p=document.createElement('p');p.textContent='No recent public commit details available for this date. Open GitHub for the original activity.';eventBox.append(p);
-   }
-   calendar.querySelectorAll('.selected').forEach(c=>c.classList.remove('selected'));
-   const target=calendar.querySelector('[data-day="'+date+'"]');if(target)target.classList.add('selected');
- }
- function render(rows=[],source='SYNC PENDING',updated='',mode='full'){
-   calendarMode=mode;
-   daysByDate=new Map(rows.filter(valid).map(d=>[d.date,{count:+d.count,level:Math.min(4,Math.max(0,+d.level||0))}]));
-   hasCalendar=daysByDate.size>0;
-   $('radar-source').textContent=hasCalendar?source:'NOT SYNCED';
-   $('sync-age').textContent=hasCalendar?new Date(updated||Date.now()).toLocaleDateString('en-US',{dateStyle:'medium'}):'Unavailable';
-   counts();
-   notice.dataset.state=hasCalendar?'ok':'bad';
-   notice.textContent=hasCalendar?(calendarMode==='partial'?'Partial data: recent public commits from selected repositories. This is NOT the full GitHub contribution calendar.':'GitHub daily contribution counts · choose a date for available public commit details.'):'Daily contribution data unavailable. Run the GitHub Action “Sync GitHub contribution data” or retry later; blank squares do not mean zero commits.';
-   const today=Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth(),new Date().getUTCDate());
-   const firstDay=today-364*DAY;
-   const start=firstDay-new Date(firstDay).getUTCDay()*DAY;
-   const frag=document.createDocumentFragment();months.replaceChildren();
-   let lastMonth='';
-   for(let col=0;col<columns;col++){
-     const firstInWeek=start+col*7*DAY,month=new Date(firstInWeek).toISOString().slice(0,7);
-     if(month!==lastMonth){const name=document.createElement('span');name.style.left=(col*20)+'px';name.textContent=new Date(firstInWeek).toLocaleDateString('en-US',{month:'short',year:'2-digit',timeZone:'UTC'});months.append(name);lastMonth=month;}
-     for(let row=0;row<7;row++){
-       const time=firstInWeek+row*DAY,date=iso(time),future=time>today;
-       const entry=daysByDate.get(date),count=entry?.count;
-       const level=count>0?Math.max(1,entry.level||Math.min(4,1+Math.floor(Math.log2(count)))):0;
-       const cell=document.createElement('button');cell.type='button';cell.className='heat-cell';
-       if(future){cell.classList.add('future');cell.disabled=true;cell.tabIndex=-1;}
-       else if(!hasCalendar||count===undefined)cell.classList.add('no-data');
-       else if(count>0)cell.classList.add('l'+level);
-       cell.dataset.day=date;
-       cell.title=niceDate(date)+' · '+(!hasCalendar||count===undefined?'data unavailable':count+' contributions');
-       cell.setAttribute('aria-label',cell.title);
-       if(selectedDate===date)cell.classList.add('selected');
-       if(!future){
-         cell.addEventListener('mouseenter',()=>showDate(date,false));
-         cell.addEventListener('focus',()=>showDate(date,false));
-         cell.addEventListener('click',()=>showDate(date,true));
-       }
-       frag.append(cell);
-     }
-   }
-   calendar.replaceChildren(frag);
-   showDate(selectedDate||iso(today),true);
- }
- async function fetchCalendar(){
-   const sources=[['https://github-contributions-api.jogruber.de/v4/dion1727?y=last','PUBLIC GITHUB CALENDAR'],['./data/contributions.json?ts='+Date.now(),'CACHED GITHUB CALENDAR']];
-   for(const [url,label] of sources){
-     try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),url.startsWith('http')?6500:2500);
-       let r;try{r=await fetch(url,{cache:'no-store',signal:controller.signal});}finally{clearTimeout(timer)}if(!r.ok)continue;
-       const d=await r.json();const rows=(Array.isArray(d.contributions)?d.contributions:Array.isArray(d.days)?d.days:[]).filter(valid);
-       if(rows.length){render(rows,label,d.fetched_at||new Date().toISOString());return;}
-     }catch(_){/* try next public source */}
-   }
-   render([], 'NOT SYNCED', '');
- }
- const sources=[
-   ['dion1727/dion1727.github.io','Website / Portfolio'],
-   ['dion1727/ForKrip','Kriptofull'],
-   ['dion1727/Transkriva','Transkriva'],
-   ['Satar2007/Proyek-Informatika','JIMNY COFFEE']
- ];
- async function fetchJson(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);
-   let r;try{r=await fetch(url,{signal:controller.signal,headers:{Accept:'application/vnd.github+json'}});}finally{clearTimeout(timer)}
-   if(!r.ok)throw Error(r.status);return r.json();}
- async function fetchActivity(){
-   const pending=[fetchJson('https://api.github.com/users/'+user+'/events/public?per_page=60')];
-   for(const [repo] of sources)pending.push(fetchJson('https://api.github.com/repos/'+repo+'/commits?per_page=30'));
-   const results=await Promise.allSettled(pending),items=[];
-   if(results[0].status==='fulfilled'&&Array.isArray(results[0].value)){
-     for(const e of results[0].value){
-       if(!e.created_at)continue;
-       const repo=e.repo?.name||'Public GitHub';
-       const kind=eventTypes[e.type]||e.type.replace('Event','');
-       const parts=repo.split('/');
-       const url=parts.length===2?'https://github.com/'+parts.map(encodeURIComponent).join('/'):'https://github.com/'+user;
-       const title=e.type==='PushEvent'?('Push to '+clean(e.payload?.ref||'repository').replace('refs/heads/','')):
-         (e.type==='PullRequestEvent'?clean(e.payload?.pull_request?.title||'Pull request'):
-         e.type==='IssuesEvent'?clean(e.payload?.issue?.title||'Issue'):kind+' activity');
-       items.push({date:e.created_at.slice(0,10),stamp:e.created_at,kind,repo,title,url});
-     }
-   }
-   for(let i=1;i<results.length;i++){
-     if(results[i].status!=='fulfilled'||!Array.isArray(results[i].value))continue;
-     const [repo,display]=sources[i-1];
-     for(const commit of results[i].value){
-       const login=commit.author?.login;
-       if(repo.startsWith('Satar2007/')&&login!==user)continue;
-       const c=commit.commit||{},stamp=c.author?.date||c.committer?.date;
-       if(!stamp)continue;
-       const msg=clean(c.message||'Commit').split('\n')[0].slice(0,140);
-       items.push({date:stamp.slice(0,10),stamp,kind:'Commit',repo:display,title:msg,url:commit.html_url||'https://github.com/'+repo});
-     }
-   }
-   const seen=new Set();recent=items.sort((a,b)=>b.stamp.localeCompare(a.stamp)).filter(e=>{
-     const key=e.kind==='Commit'?e.url:e.stamp+'|'+e.kind+'|'+e.repo;
-     if(seen.has(key))return false;seen.add(key);return true;
-   });
-   const root=$('activity-feed');root.replaceChildren();
-   if(!recent.length){root.textContent='Public GitHub activity could not be loaded. Check API limits or view your GitHub profile.';return;}
-   const frag=document.createDocumentFragment();
-   for(const item of recent.slice(0,8)){
-     const card=document.createElement('article');card.className='event';
-     const title=document.createElement('strong');title.textContent=item.title;
-     const kind=document.createElement('small');kind.textContent=item.kind+' · '+item.repo;
-     const date=document.createElement('small');date.textContent=new Date(item.stamp).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
-     const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='View on GitHub ↗';
-     card.append(title,kind,date,link);frag.append(card);
-   }
-   root.append(frag);
-   if(selectedDate)showDate(selectedDate,true);
-   if(!hasCalendar){
-     const countsByDate=new Map();
-     for(const entry of recent){if(entry.kind!=='Commit')continue;countsByDate.set(entry.date,(countsByDate.get(entry.date)||0)+1);}
-     if(countsByDate.size){
-       render([...countsByDate].map(([date,count])=>({date,count,level:Math.min(4,1+Math.floor(Math.log2(count)))})),'PARTIAL PUBLIC COMMITS',new Date().toISOString(),'partial');
-     }
-   }
- }
- let busy=false;
- async function refresh(){if(busy)return;busy=true;notice.textContent='Loading public contribution and commit data…';
-   try{await Promise.all([fetchCalendar(),fetchActivity()]);}
-   finally{busy=false;}
- }
- $('refresh-radar')?.addEventListener('click',refresh);
- render([], 'NOT SYNCED','');refresh();
+
+// The arcade and the activity page share the same public snapshot. Counts come
+// from the calendar. If it's missing, label reconstructed commit data explicitly.
+(() => {
+  const $ = id => document.getElementById(id);
+  const user = 'dion1727', DAY = 86400000;
+  const calendar = $('heatmap'), months = $('calendar-months');
+  const scroller = calendar.closest('.calendar-scroll');
+  const notice = $('calendar-notice');
+  const names = {
+    PushEvent: 'Push', PullRequestEvent: 'Pull request', IssuesEvent: 'Issue',
+    CreateEvent: 'New branch or tag', ReleaseEvent: 'Release', IssueCommentEvent: 'Comment',
+    WatchEvent: 'Star', ForkEvent: 'Fork'
+  };
+  const repos = [
+    ['dion1727/dion1727.github.io', 'Portfolio'],
+    ['dion1727/ForKrip', 'Kriptofull'],
+    ['dion1727/Transkriva', 'Transkriva'],
+    ['Satar2007/Proyek-Informatika', 'MrBrew Coffee']
+  ];
+  const labels = {live: 'Public calendar', cache: 'Saved calendar', partial: 'Partial history', empty: 'Unavailable'};
+  const iso = stamp => new Date(stamp).toISOString().slice(0, 10);
+  const niceDate = (date, options = {dateStyle:'full'}) =>
+    new Date(date+'T12:00:00Z').toLocaleDateString('en-US', {...options, timeZone:'UTC'});
+  const text = (tag, value) => {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    return el;
+  };
+  const link = (label, url) => {
+    const el = text('a', label);
+    el.href = url;
+    el.target = '_blank';
+    el.rel = 'noopener noreferrer';
+    return el;
+  };
+  const countLabel = n => n.toLocaleString('en-US') + ' ' +
+    (source === 'partial' ? 'known commit' : 'contribution') + (n === 1 ? '' : 's');
+  let data = new Map(), recent = [], selected = '', source = 'empty', busy = false;
+
+  function showDay(date) {
+    if (!date) return;
+    const old = calendar.querySelector('.selected');
+    if (old) {
+      old.classList.remove('selected');
+      old.tabIndex = -1;
+      old.setAttribute('aria-pressed', 'false');
+    }
+    const active = calendar.querySelector('[data-day="'+ date +'"]');
+    if (active) {
+      active.classList.add('selected');
+      active.setAttribute('aria-pressed', 'true');
+      active.tabIndex = 0;
+    }
+    selected = date;
+    const row = data.get(date);
+    $('selected-day').textContent = niceDate(date);
+    $('selected-count').textContent = row ? countLabel(row.count) : 'Count unavailable';
+    $('selected-github').href = 'https://github.com/'+user+'?tab=overview&from='+date+'&to='+date;
+    const list = $('selected-activity');
+    list.replaceChildren();
+    const items = recent.filter(item => item.date === date);
+    for (const item of items.slice(0, 5)) {
+      const entry = text('div', item.kind+' · '+item.repo+' · ');
+      entry.append(link(item.title, item.url));
+      list.append(entry);
+    }
+    if (!items.length && row?.count !== 0) {
+      list.textContent = 'Check GitHub for the full activity on this date.';
+    }
+  }
+
+  function drawCalendar() {
+    // Include today and the 364 preceding days, aligned to Sunday.
+    const today = Math.floor(Date.now() / DAY) * DAY;
+    const first = today - 364 * DAY;
+    const start = first - new Date(first).getUTCDay() * DAY;
+    const fragment = document.createDocumentFragment();
+    const focussed = calendar.contains(document.activeElement);
+    months.replaceChildren();
+    let lastMonth = '', prevCol = -5;
+    for (let col = 0; col < 53; col++) {
+      const week = start + col * 7 * DAY;
+      const month = iso(week).slice(0, 7);
+      if (month !== lastMonth && col < 52 && col - prevCol >= 2) {
+        const label = text('span', niceDate(iso(week), {month: 'short'}));
+        label.style.left = (100 * col / 53) + '%';
+        months.append(label);
+        prevCol = col;
+      }
+      lastMonth = month;
+      for (let index = 0; index < 7; index++) {
+        const time = week + index * DAY;
+        const date = iso(time);
+        const day = data.get(date);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'heat-cell';
+        cell.tabIndex = -1;
+        if (time < first || time > today) {
+          cell.classList.add('future');
+          cell.disabled = true;
+        } else {
+          if (!day) cell.classList.add('no-data');
+          else if (day.count > 0) {
+            const heat = day.level || Math.min(4, 1 + Math.floor(Math.log2(day.count)));
+            cell.classList.add('l'+heat);
+          }
+          cell.dataset.day = date;
+          cell.title = niceDate(date) + ' · ' + (day ? countLabel(day.count) : 'Count unavailable');
+          cell.setAttribute('aria-label', cell.title);
+          cell.setAttribute('aria-pressed', 'false');
+        }
+        fragment.append(cell);
+      }
+    }
+    calendar.replaceChildren(fragment);
+    const rows = [...data.values()];
+    const activity = rows.filter(d => d.count > 0);
+    const day = selected >= iso(first) && selected <= iso(today) ? selected :
+      (activity.at(-1)?.date || rows.at(-1)?.date || iso(today));
+    showDay(day);
+    if (focussed) calendar.querySelector('.selected')?.focus({preventScroll: true});
+    if (!focussed) scroller.scrollLeft = scroller.scrollWidth;
+    $('contribution-count-label').textContent = source === 'partial' ? 'Known commits' : 'Contributions';
+    $('contribution-total').textContent = rows.length ?
+      rows.reduce((sum, d) => sum + d.count, 0).toLocaleString('en-US') : '—';
+    $('active-days').textContent = rows.length ? activity.length : '—';
+    $('sync-age').textContent = rows.length ? niceDate(rows.at(-1).date, {dateStyle: 'medium'}) : '—';
+    $('radar-source').textContent = labels[source];
+    notice.textContent = {
+      partial: 'Only public commits from selected repositories are shown.',
+      live: 'Select a day to see its count and available public activity.',
+      cache: 'Saved GitHub counts. Outlined squares have no data.',
+      empty: 'The calendar is offline. Empty squares mean the count is unknown.'
+    }[source];
+    // Public events can still seed the game when GitHub hasn't provided
+    // daily counts. Never add them to calendar totals.
+    if (rows.length) {
+      window.dispatchEvent(new CustomEvent('github-calendar', {detail: {rows, source}}));
+    } else {
+      const days = groupByDay(recent.filter(item => item.kind !== 'Commit'));
+      window.dispatchEvent(new CustomEvent('github-calendar', {
+        detail: {rows: days, source: days.length ? 'events' : 'empty'}
+      }));
+    }
+  }
+
+  document.querySelectorAll('.calendar-days span').forEach(el => {
+    el.setAttribute('aria-label', el.textContent);
+    el.textContent = el.textContent.slice(0, 3);
+  });
+  calendar.setAttribute('aria-label', 'Contribution dates. Use arrow keys to move between days and weeks.');
+  calendar.addEventListener('click', e => showDay(e.target.dataset.day));
+  calendar.addEventListener('keydown', e => {
+    if (!e.target.dataset.day || e.altKey || e.ctrlKey || e.metaKey) return;
+    const delta = {ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7}[e.key];
+    if (!delta && !['Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    const index = e.key === 'Home' ? 0 : e.key === 'End' ? 364 :
+      Math.floor(Date.parse(e.target.dataset.day) / DAY) - Math.floor(Date.now() / DAY) + 364 + delta;
+    const date = iso((Math.floor(Date.now() / DAY) - 364 + Math.max(0, Math.min(index, 364))) * DAY);
+    showDay(date);
+    calendar.querySelector('.selected').focus();
+  });
+
+  async function json(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    try {
+      const r = await fetch(url, {cache: 'no-store', signal: controller.signal});
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+    finally { clearTimeout(timer); }
+  }
+
+  function normalize(raw) {
+    const list = raw?.contributions || raw?.days;
+    if (!Array.isArray(list)) return [];
+    const start = iso(Date.now() - 364 * DAY), end = iso(Date.now());
+    return list.filter(row => /^\d{4}-\d\d-\d\d$/.test(row?.date) &&
+      row.date >= start && row.date <= end && Number.isInteger(row.count) && row.count >= 0)
+      .map(({date, count, level}) => ({date, count, level: Math.round(Math.max(0, Math.min(4, +level || 0))) }))
+      .sort((a,b) => a.date.localeCompare(b.date));
+  }
+
+  function update(rows, origin) {
+    source = origin;
+    data = new Map(rows.map(row => [row.date, row]));
+    drawCalendar();
+  }
+
+  function groupByDay(entries) {
+    const byDay = new Map();
+    for (const entry of entries) {
+      byDay.set(entry.date, (byDay.get(entry.date) || 0) + 1);
+    }
+    return normalize({days: [...byDay].map(([date,count]) => ({date,count}))});
+  }
+
+  async function localCalendar() {
+    if (location.protocol !== 'file:' && !$('activity-cache')) {
+      const local = normalize(await json('./data/contributions.json'));
+      if (local.length) return local;
+    }
+    try { return normalize(JSON.parse($('activity-cache')?.textContent || 'null')); }
+    catch { return []; }
+  }
+
+  async function fetchCalendar() {
+    // Display the bundled snapshot immediately. Replace it only with a response
+    // whose latest day is at least as recent as the snapshot.
+    const remote = json('https://github-contributions-api.jogruber.de/v4/'+user+'?y=last');
+    const local = await localCalendar();
+    if (local.length && source !== 'live') update(local, 'cache');
+    const rows = normalize(await remote);
+    if (rows.length && (!local.length || local.at(-1).date <= rows.at(-1).date)) update(rows, 'live');
+    else if (local.length && source === 'live') update(local, 'cache');
+    else if (!local.length && source === 'live') update([...data.values()], 'cache');
+    return data.size && source !== 'partial';
+  }
+
+  async function fetchActivity() {
+    const api = 'https://api.github.com';
+    const [profile, events, ...commits] = await Promise.all([
+      json(api+'/users/'+user),
+      json(api+'/users/'+user+'/events/public?per_page=100'),
+      ...repos.map(([repo]) => json(api+'/repos/'+repo+'/commits?author='+user+'&per_page=30'))
+    ]);
+    if (profile) {
+      $('public-repos').textContent = profile.public_repos?.toLocaleString('en-US') ?? '—';
+      $('followers').textContent = profile.followers?.toLocaleString('en-US') ?? '—';
+    }
+    const items = [];
+    for (const event of Array.isArray(events) ? events : []) {
+      const stamp = event?.created_at;
+      if (!stamp || !event.type || !event.repo?.name) continue;
+      const repo = event.repo.name;
+      const kind = names[event.type] || event.type.replace(/Event$/, '');
+      const ref = event.payload?.ref?.replace(/^refs\/heads\//,'');
+      const title = event.payload?.pull_request?.title || event.payload?.issue?.title ||
+        (ref ? kind + ' to ' + ref : kind + ' in ' + repo);
+      const url = 'https://github.com/' + repo.split('/').map(encodeURIComponent).join('/');
+      items.push({date:stamp.slice(0,10),stamp,kind,repo,title,url});
+    }
+    commits.forEach((list, i) => {
+      if (!Array.isArray(list)) return;
+      const [repo, display] = repos[i];
+      for (const record of list) {
+        if (record?.author?.login?.toLowerCase() !== user) continue;
+        const stamp = record.commit?.author?.date || record.commit?.committer?.date;
+        if (!stamp || !record.sha) continue;
+        const title = (record.commit?.message || 'Commit').split('\n')[0].slice(0,140);
+        const url = 'https://github.com/' + repo + '/commit/' + encodeURIComponent(record.sha);
+        items.push({date:stamp.slice(0,10),stamp,kind:'Commit',repo:display,title,url});
+      }
+    });
+    const seen = new Set();
+    recent = items.sort((a,b) => b.stamp.localeCompare(a.stamp)).filter(item => {
+      const key = item.kind === 'Commit' ? item.url : item.stamp+'|'+item.repo+'|'+item.kind;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    const feed = $('activity-feed');
+    feed.replaceChildren();
+    if (!recent.length) {
+      feed.textContent = Array.isArray(events) ? 'No recent public activity.' : 'The public activity feed is offline.';
+    }
+    for (const item of recent.slice(0,8)) {
+      const entry = document.createElement('article');
+      entry.className = 'event';
+      const date = new Date(item.stamp).toLocaleString('en-US', {dateStyle:'medium', timeStyle:'short'});
+      entry.append(text('strong', item.title), text('small', item.kind+' · '+item.repo),
+        text('small', date), link('View on GitHub ↗',item.url));
+      feed.append(entry);
+    }
+    const first = recent[0];
+    window.dispatchEvent(new CustomEvent('github-activity', {detail: first ?
+      first.kind+' · '+first.repo+' · '+niceDate(first.date, {dateStyle:'medium'}) : feed.textContent}));
+  }
+
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    const controls = [$('refresh-data'), $('refresh-radar')];
+    controls.forEach(el => el.disabled = true);
+    notice.textContent = 'Loading contributions…';
+    try {
+      const [hasCalendar] = await Promise.all([fetchCalendar(), fetchActivity()]);
+      if (!hasCalendar) {
+        const rows = groupByDay(recent.filter(entry => entry.kind === 'Commit'));
+        update(rows, rows.length ? 'partial' : 'empty');
+      } else showDay(selected);
+    } finally {
+      busy = false;
+      controls.forEach(el => el.disabled = false);
+    }
+  }
+  $('refresh-radar').addEventListener('click', refresh);
+  $('refresh-data').addEventListener('click', refresh);
+  refresh();
+  // Background polling is only useful while the activity or arcade is nearby.
+  const visible = new Set();
+  if ('IntersectionObserver' in window) {
+    const watcher = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+    }, {rootMargin: '200px'});
+    watcher.observe($('arcade'));
+    watcher.observe($('contributions'));
+  }
+  setInterval(() => {
+    if (!document.hidden && (visible.size || !('IntersectionObserver' in window))) refresh();
+  }, 600000);
 })();

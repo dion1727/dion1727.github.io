@@ -1,104 +1,230 @@
 <!doctype html>
-<html lang="en" class="v10-cursor">
+<html lang="en">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
-<meta name="theme-color" content="#98c9ee" />
-<meta name="description" content="Dion Agung Kadang — a glassmorphism developer portfolio with three playable coding arcade games and real GitHub contribution activity." />
-<title>Dion — Build Things That Move</title>
-<link rel="stylesheet" href="styles.css?v=skybound-v7" />
-<link rel="stylesheet" href="skybound.css?v=7" />
-<link rel="stylesheet" href="glass-arcade-v8.css?v=8" />
-<link rel="stylesheet" href="sparkle-project-v9.css?v=9" />
-<link rel="stylesheet" href="v10-polish.css?v=10" />
-<link rel="stylesheet" href="collab-motion-v14.css?v=14" />
-<link rel="icon" type="image/png" href="assets/cat-mark.png" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#a2d3f6">
+  <meta name="description" content="I'm Dion Agung Kadang, an Informatics student and creative developer. Browse my projects, play a game, or get in touch.">
+  <title>Dion Agung Kadang · Creative Developer</title>
+  <link rel="icon" type="image/png" href="assets/cat-mark.png">
+  <link rel="preload" as="image" href="assets/sky.svg">
+  <link rel="preload" as="image" href="assets/cloud.svg" media="(prefers-reduced-motion:no-preference)" fetchpriority="low">
+  <link rel="preload" href="assets/fonts/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <style>:focus-visible { outline:3px solid var(--ink,#11284a); outline-offset:4px }</style>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="flight.css">
+  <link rel="stylesheet" href="surfaces.css">
+  <script defer src="site.js"></script>
+  <script defer src="particles.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="radar.js"></script>
+  <script defer src="orbit-playground.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="stardust.js"></script>
+  <script defer src="surfaces.js"></script>
 </head>
-<body>
-<div id="scroll-progress" aria-hidden="true"></div>
-<div class="ambient" aria-hidden="true"><canvas id="ambient-swarm"></canvas><div class="cursor-ambient" id="cursor-ambient"></div><div class="glow g-one"></div><div class="glow g-two"></div><div class="glow g-three"></div></div>
-<div class="sky-field" aria-hidden="true">
-  <img class="cloud cloud-one" src="assets/cloud-drift.svg" alt="" />
-  <img class="cloud cloud-two" src="assets/cloud-drift.svg" alt="" />
-  <img class="cloud cloud-three" src="assets/cloud-drift.svg" alt="" />
-  <img class="cloud cloud-four" src="assets/cloud-drift.svg" alt="" />
-  <div class="sky-grain"></div>
+<body id="top">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.11.79-.25.79-.55v-2.13c-3.23.7-3.91-1.38-3.91-1.38-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.46-2.31 1.2-3.12-.12-.3-.52-1.49.12-3.09 0 0 .98-.31 3.19 1.19a11.2 11.2 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.09.75.81 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.06.79 2.15v3.18c0 .3.21.66.8.55A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+    <symbol id="gamepad" viewBox="0 0 24 24"><path d="M8 6h8c3.4 0 4.1 2.5 4.7 5.5l.95 5.1c.7 3.7-2.8 4.2-4.25 2.35L15 16H9l-2.4 2.95c-1.45 1.85-4.95 1.35-4.25-2.35l.95-5.1C3.9 8.5 4.6 6 8 6Z"/><path d="M6 11h4M8 9v4M15 12h.12M17.5 10h.12"/></symbol>
+    <symbol id="work-icon" viewBox="0 0 24 24"><path d="M2 8V6a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M3 9h18M3 15h18"/></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2-8zM11 13 21 3"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.6 9 15 10.4 24 12 15 13.6 13.6 15 12 24 10.4 15 9 13.6 0 12 9 10.4 10.4 9 12 0Z"/></symbol>
+    <symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M7 10v8m5-8v8m0-5a3 3 0 0 1 6 0v5M7 6.8v.2" stroke="var(--badge)"/></symbol>
+    <symbol id="kaggle" viewBox="0 0 24 24"><path d="M7 2v20m10-14L7 17m4-3.5 7 8" stroke-width="2.8"/></symbol>
+    <symbol id="instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.6"/><circle cx="12" cy="12" r="4.3"/><path d="M17.6 6.5v.15" stroke-width="2.8"/></symbol>
+    <symbol id="youtube" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 4C2 4 1 4.8 1 12s1 8 11 8 11-.8 11-8-1-8-11-8ZM10 8.6l6 3.4-6 3.4Z"/></symbol>
+    <symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M8.4 4.1a17 17 0 0 0-4.9 1.5C1.2 9.2.5 13 .7 16.9c1.8 1.4 3.7 2.3 5.6 2.9l1.3-2-2-1.1.5-.45a13.8 13.8 0 0 0 11.8 0l.5.45-2 1.1 1.3 2c2-.6 3.8-1.5 5.6-2.9.2-4-.7-7.8-2.9-11.3-1.6-.8-3.2-1.3-4.9-1.5l-.6 1.25a22 22 0 0 0-5.9 0ZM6.1 12.5a2 2.35 0 1 0 4 0 2 2.35 0 1 0-4 0Zm7.8 0a2 2.35 0 1 0 4 0 2 2.35 0 1 0-4 0Z"/></symbol>
+    <symbol id="launch" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="ascend" viewBox="0 0 24 24"><path d="M12 20V4M4 12l8-8 8 8"/></symbol>
+    <symbol id="skill" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m4 18 4-4 3 3 5-5 5 5"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  </defs>
+</svg>
+<a href="#work" class="skip">Skip to projects</a>
+<div class="atmosphere" aria-hidden="true"><div class="sky"></div></div>
+<div class="flythrough" aria-hidden="true" hidden>
+  <div class="air"></div>
+  <div class="bank bank-l"></div><div class="bank bank-r"></div>
+  <div class="bank bank-b"></div><div class="bank bank-d"></div>
+  <div class="port"><div class="lip"></div></div>
+  <canvas id="crossing"></canvas>
 </div>
-<div class="page-wrap" id="top">
 <header class="topbar glass">
- <a class="brand" href="#top"><span class="brand-mark cat-brand"><img src="assets/cat-mark.png" alt="" width="44" height="44" /></span><span>DION<span class="brand-light"> / BUILDS</span></span></a>
- <nav aria-label="Main navigation"><a href="#work" data-intent="Explore work" data-intent-icon="view">Work</a><a href="#about" data-intent="Read about Dion" data-intent-icon="view">About</a><a href="#moments" data-intent="View moments" data-intent-icon="view">Photos</a><a href="#expertise" data-intent="Explore skills" data-intent-icon="view">Skills</a><a href="#arcade" data-intent="Play arcade" data-intent-icon="play">Arcade</a><a href="#contributions" data-intent="See activity" data-intent-icon="view">Activity</a><a href="#contact" data-intent="View socials" data-intent-icon="external">Contact</a></nav>
- <div class="topbar-actions">
- <button id="motion-switch" class="motion-switch" type="button" aria-pressed="true" aria-label="Toggle motion effects" title="Toggle animation effects">
-  <span class="bell-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><i class="bell-wave left"></i><i class="bell-wave right"></i></span>
-  <span class="motion-label">Motion on</span>
- </button>
- <a class="nav-action" data-intent="Open GitHub" data-intent-icon="external" href="https://github.com/dion1727" target="_blank" rel="noopener noreferrer">GitHub <span>↗</span></a></div>
+  <a href="#top" class="brand" aria-label="Dion Builds home"><span class="logo"><img src="assets/cat-mark.png" width="36" height="33" alt=""></span>Dion<span class="slash">/</span><span class="brand-sub">Builds</span></a>
+  <nav id="nav" aria-label="Main navigation">
+    <a href="#work">Work</a><a href="#about">About</a><a href="#moments">Photos</a><a href="#expertise">Skills</a><a href="#arcade">Arcade</a><a href="#contributions">Activity</a><a href="#contact">Contact</a>
+  </nav>
+  <div class="actions">
+    <button type="button" id="motion-switch" aria-label="Motion effects" aria-pressed="true" title="Toggle motion effects">
+      <span class="frequency" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="motion-label">Motion on</span>
+    </button>
+    <a class="github btn" href="https://github.com/dion1727" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
+    <button type="button" id="menu" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
+  </div>
 </header>
-<div class="studio-rule" aria-hidden="true"><span>INTERACTIVE PORTFOLIO / 2026</span><span class="rule-ticks"></span><span id="local-clock">LIVE PORTFOLIO</span></div>
 <main>
-<section class="hero sky-hero" id="home">
-  <div class="hero-sky-caption"><span class="availability"><span class="live-indicator"></span> Open for collaboration</span><span class="index-label">PORTFOLIO / LIVE</span></div>
-  <div class="hero-copy">
-    <p class="hero-kicker"><span>DION AGUNG KADANG</span><i></i><span>CREATIVE DEVELOPER</span></p>
-    <h1 class="kinetic-title" aria-label="Ideas built to move"><span class="kinetic-line">IDEAS.</span><span class="kinetic-line kinetic-outline">BUILT TO</span><span class="kinetic-line kinetic-coral">MOVE<span class="period">.</span></span></h1>
-    <p class="hero-description">I build web apps, tools, and little games that feel good to use.</p>
-    <div class="hero-buttons"><a class="btn btn-primary" data-intent="See projects" href="#work">Explore projects <span>↗</span></a><a class="btn btn-outline" data-intent="Play the arcade" href="#arcade">Play something <span>↗</span></a></div>
+<section class="cover" id="home" aria-label="Introduction">
+  <div class="scene hero">
+  <div class="flight left-plane" aria-hidden="true">
+    <svg viewBox="0 0 400 300" class="route"><path d="M-20 270C93 271 224 124 137 128C55 132 114 283 303 87"/></svg>
+    <div class="plane"><img src="assets/glider.svg" width="200" height="150" alt=""></div>
   </div>
-  <div class="hero-side-object" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-disc"><img src="assets/cat-mark.png" alt="" /></div><span>CODE / DESIGN / PLAY</span></div>
-  <div class="hero-bottom"><span>SCROLL TO EXPLORE <b>↓</b></span><span>CODE · DESIGN · PLAY</span></div>
-</section>
-
-
-<section class="work-section" id="work" aria-label="Selected projects">
- <div class="work-header reveal"><div><span class="work-small">01 / SELECTED BUILDS</span><h2>Things I've <em>made.</em></h2></div><div class="work-controls"><span id="work-counter" aria-live="polite">01 / 04</span><button type="button" id="work-prev" aria-label="Previous project">←</button><button type="button" id="work-next" aria-label="Next project">→</button></div></div>
- <div class="project-rail" id="project-rail" tabindex="0" aria-label="Swipe or use the arrow keys to explore projects">
-  <article class="project-slide project-coffee" data-project="0"><div class="project-paper"><div class="project-preview preview-coffee"><div class="mock-app"><div class="mock-nav"><span>JIMNY / COFFEE</span><span>Dashboard &nbsp; • &nbsp; Menu &nbsp; • &nbsp; Inventory</span></div><div class="mock-main"><div class="mock-eyebrow">COFFEE MANAGEMENT</div><div class="mock-big">Better coffee.<br>Smarter operations.</div><div class="mock-metrics"><span>Orders<br><b>POS</b></span><span>Insights<br><b>Charts</b></span><span>Restock<br><b>Ready</b></span></div></div><div class="mock-lower"><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="project-meta"><div><span class="project-index">01 / WEB SYSTEM</span><h3>JIMNY COFFEE</h3><p>Point of sale, analytics, and restock workflows.</p></div><a class="project-link" href="https://github.com/Satar2007/Proyek-Informatika" target="_blank" rel="noopener noreferrer" aria-label="Open JIMNY COFFEE on GitHub">↗</a></div></div></article>
-  <article class="project-slide project-crypto" data-project="1"><div class="project-paper"><div class="project-preview preview-crypto"><img class="project-real-shot" src="assets/project-kriptofull-real.png" alt="Screenshot of Kriptofull cryptography application" loading="lazy" decoding="async" /><div class="mock-app"><div class="mock-nav"><span>KRIPTOFULL</span><span>DES &nbsp; 3DES &nbsp; AES</span></div><div class="crypto-work"><div><small>CRYPTOSYSTEM / LAB</small><strong>Protect the<br>message.</strong><p>ENCRYPT &nbsp; / &nbsp; DECRYPT</p></div><div class="crypto-pad"><i>INPUT DATA</i><span>•••••••••••••••••••</span><i>ENCRYPTION STATUS</i><b>SECURED ✓</b></div></div></div></div><div class="project-meta"><div><span class="project-index">02 / SECURITY TOOL</span><h3>Kriptofull</h3><p>Encryption workspace with Feistel analysis.</p></div><a class="project-link" href="https://github.com/dion1727/ForKrip" target="_blank" rel="noopener noreferrer" aria-label="Open Kriptofull on GitHub">↗</a></div></div></article>
-  <article class="project-slide project-transkriva" data-project="2"><div class="project-paper"><div class="project-preview preview-audio"><img class="project-real-shot" src="assets/project-transkriva-overview.png" alt="Screenshot of the Transkriva audio transcription web app" loading="lazy" decoding="async" /><div class="mock-app"><div class="mock-nav"><span>TRANS<span style="color:#ff9a4e">KRIVA</span></span><span>STUDIO &nbsp; LIBRARY &nbsp; TOOLS</span></div><div class="audio-work"><div><small>TRANSCRIPTION STUDIO</small><strong>Hear it.<br>See it.</strong><div class="audio-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="audio-result"><small>TRANSCRIPT</small><span></span><span></span><span></span><em>TXT · SRT · VTT</em></div></div></div></div><div class="project-meta"><div><span class="project-index">03 / AUDIO TOOL</span><h3>Transkriva</h3><p>Local transcription using Whisper with CPU/GPU.</p></div><a class="project-link" href="https://github.com/dion1727/Transkriva" target="_blank" rel="noopener noreferrer" aria-label="Open Transkriva on GitHub">↗</a></div></div></article>
-  <article class="project-slide project-arcade" data-project="3"><div class="project-paper"><div class="project-preview preview-arcade"><img class="project-real-shot" src="assets/project-arcade-live.png" alt="Screenshot of playable Browser Arcade" loading="lazy" decoding="async" /><div class="mock-app"><div class="mock-nav"><span>DION / ARCADE</span><span>COMMIT QUEST &nbsp; PIXEL SNAKE</span></div><div class="arcade-work"><span class="arcade-pixel">▥</span><strong>PLAY.<br>BUILD.<br>REPEAT.</strong><div class="pixel-field"><span>●</span><span>▣</span><span>✦</span><span>▥</span><span>●</span></div></div></div></div><div class="project-meta"><div><span class="project-index">04 / INTERACTIVE</span><h3>Browser Arcade</h3><p>Three playable games with activity-inspired mechanics.</p></div><a class="project-link" href="#arcade" aria-label="Jump to playable arcade">↗</a></div></div></article>
- </div>
- <div class="rail-footer"><span><span class="drag-indicator">↔</span> DRAG OR USE ARROWS</span><div class="project-dots" id="project-dots" role="group" aria-label="Choose a project"><button class="active" aria-label="Project 1" aria-pressed="true"></button><button aria-label="Project 2" aria-pressed="false"></button><button aria-label="Project 3" aria-pressed="false"></button><button aria-label="Project 4" aria-pressed="false"></button></div></div>
-</section>
-<section class="about-panel reveal" id="about"><div class="about-badge">A LITTLE ABOUT ME</div><div class="about-grid"><div><h2>Developer by<br><em>curiosity.</em></h2><p>I'm Dion, an Informatics student. I like turning ideas into working applications, mixing practical engineering with playful interfaces.</p><a href="#expertise" class="about-link">WHAT I WORK WITH <span>↗</span></a></div><div class="orbit-playground" aria-label="Interactive ball playground">
-  <div class="orbit-head"><span class="orbit-eyebrow">TAKE A BREAK / INTERACTIVE</span><span class="orbit-live"><i></i> LIVE PLAYGROUND</span></div>
-  <div class="orbit-stage"><canvas id="orbit-canvas" width="820" height="490" aria-label="Drag the bouncing balls, or click a free space to make more balls. Supports touch."></canvas><div class="orbit-hint" aria-hidden="true">drag a ball · tap to create</div></div>
-  <div class="orbit-toolbar"><span><strong>Play with gravity.</strong><small>No setup, just motion.</small></span><div class="orbit-actions"><button type="button" id="orbit-gravity" aria-pressed="false">Gravity off</button><button type="button" id="orbit-add">+ Ball</button><button type="button" id="orbit-reset">Reset</button></div></div>
-</div></div></section>
-
-<section class="moments-section" id="moments" aria-label="Personal photo gallery">
-  <div class="section-title reveal"><div><div class="kicker">BEYOND THE SCREEN</div><h2>Off the <em>clock.</em></h2></div>
-    <p>Three photos.</p></div>
-  <div class="moments-grid">
-    <button class="moment-card spotlight-surface reveal" data-intent-icon="view" type="button" data-photo="1" data-intent="View photo 01" aria-label="Open personal photo 1">
-      <img src="assets/moment-1.webp" alt="Personal portrait taken indoors" loading="lazy" decoding="async" />
-      <span class="moment-glass"><span class="moment-index">FRAME / 01</span><b>In the moment</b><span class="moment-open">↗</span></span>
-    </button>
-    <button class="moment-card spotlight-surface reveal" data-intent-icon="view" type="button" data-photo="2" data-intent="View photo 02" aria-label="Open personal photo 2">
-      <img src="assets/moment-2.webp" alt="Personal outdoor portrait" loading="lazy" decoding="async" />
-      <span class="moment-glass"><span class="moment-index">FRAME / 02</span><b>A little pause</b><span class="moment-open">↗</span></span>
-    </button>
-    <button class="moment-card spotlight-surface reveal" data-intent-icon="view" type="button" data-photo="3" data-intent="View photo 03" aria-label="Open personal photo 3">
-      <img src="assets/moment-3.webp" alt="Group working with laptops in a classroom" loading="lazy" decoding="async" />
-      <span class="moment-glass"><span class="moment-index">FRAME / 03</span><b>Work in progress</b><span class="moment-open">↗</span></span>
-    </button>
+  <div class="flight right-plane" aria-hidden="true">
+    <svg viewBox="0 0 400 300" class="route"><path d="M435 231C328 269 173 188 249 128C340 56 328 305 106 94"/></svg>
+    <div class="plane"><img src="assets/glider.svg" width="200" height="150" alt=""></div>
   </div>
-  <p class="gallery-note reveal"><span aria-hidden="true">✳</span> Tap a photo to view it.</p>
+  <div class="twinkles" aria-hidden="true">
+    <svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+    <svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg>
+  </div>
+  <div class="intro">
+    <p class="byline">Dion Agung Kadang <svg aria-hidden="true"><use href="#star"/></svg> Creative Developer</p>
+    <h1 aria-label="Ideas. Built to move.">
+      <button id="scatter" type="button" aria-label="Scatter the letters" disabled>
+      <span class="title-words">Ideas.<br>Built to<br><span>Move.</span></span>
+      <canvas id="letters" aria-hidden="true"></canvas>
+      </button>
+    </h1>
+    <p class="lede">I build web apps, tools, and little games that feel good to use.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#work"><svg class="icon" aria-hidden="true"><use href="#work-icon"/></svg>Explore projects</a>
+      <a class="btn btn-outline glass" href="#arcade"><svg class="icon" aria-hidden="true"><use href="#gamepad"/></svg>Play arcade</a>
+    </div>
+  </div>
+  <div class="horizon">
+    <a href="#contact" class="availability"><i></i>Open for collaboration</a>
+    <a class="scroll-to" href="#work" aria-label="Scroll to projects"><span class="mouse"></span>Scroll to explore</a>
+    <span class="time"><svg class="icon" aria-hidden="true"><use href="#globe"/></svg><span id="clock">WIB</span></span>
+  </div>
+  </div>
 </section>
-<dialog id="photo-dialog" class="photo-dialog" aria-label="Expanded personal photograph">
-  <button type="button" class="photo-close" id="photo-close" aria-label="Close photo">✕ <span>Close</span></button>
-  <div class="photo-dialog-shell"><img id="photo-expanded" alt="Expanded personal photograph" /><div class="photo-dialog-footer"><span id="photo-caption">Photo</span><span>ESC to close</span></div></div>
-</dialog>
-
-<section class="expertise" id="expertise"><div class="section-title"><div><div class="kicker">MY TOOLBOX</div><h2>Skills & <em>expertise.</em></h2></div><p></p></div>
- <div class="skill-grid">
- <article class="skill-card glass spotlight-surface reveal" data-intent="Explore skill" data-intent-icon="view"><div class="skill-top"><span class="skill-icon">⌘</span><span class="skill-number">WEB / 01</span></div><h3>Frontend development</h3><p>Building responsive, usable websites with careful layouts and interactive details.</p><div class="tags"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Responsive UI</span></div></article>
- <article class="skill-card glass spotlight-surface reveal" data-intent="Explore skill" data-intent-icon="view"><div class="skill-top"><span class="skill-icon">{ }</span><span class="skill-number">LOGIC / 02</span></div><h3>Backend & APIs</h3><p>Working with application logic, server-side programming, routes and integrations.</p><div class="tags"><span>Python</span><span>PHP</span><span>Laravel</span><span>REST APIs</span></div></article>
- <article class="skill-card glass spotlight-surface reveal" data-intent="Explore skill" data-intent-icon="view"><div class="skill-top"><span class="skill-icon">◈</span><span class="skill-number">DATA / 03</span></div><h3>Databases & data</h3><p>Structuring relational data and analyzing datasets to support real applications.</p><div class="tags"><span>MySQL</span><span>SQL</span><span>Pandas</span><span>Data analysis</span></div></article>
- <article class="skill-card glass spotlight-surface reveal" data-intent="Explore skill" data-intent-icon="view"><div class="skill-top"><span class="skill-icon">⌁</span><span class="skill-number">WORKFLOW / 04</span></div><h3>Development tools</h3><p>Collaborative workflows, version control, debugging and developer environments.</p><div class="tags"><span>Git</span><span>GitHub</span><span>VS Code</span><span>CLI</span></div></article>
- </div>
- <div class="explore-line glass spotlight-surface reveal"><div><span class="tiny-orbit">✧</span><strong>Next up</strong><p>Machine learning · security · software design.</p></div><a href="https://github.com/dion1727?tab=repositories" target="_blank" rel="noopener noreferrer">Explore repositories ↗</a></div>
+<section id="work" class="wrap work-section" aria-label="Selected projects">
+  <div class="scene">
+  <div class="section-title">
+    <h2>Selected work.</h2>
+    <div class="pager">
+      <span id="work-counter" aria-live="polite">01 / 08</span>
+      <button class="round glass prev" id="work-prev" aria-label="Previous project"><svg class="icon"><use href="#chevron"/></svg></button>
+      <button class="round glass" id="work-next" aria-label="Next project"><svg class="icon"><use href="#chevron"/></svg></button>
+    </div>
+  </div>
+  <div class="exhibit">
+    <div id="project-rail" tabindex="0" aria-label="Project gallery. Use left and right keys or swipe." role="region">
+      <article class="project glass" data-title="SELA Atlas">
+        <button type="button" class="preview" aria-label="Expand SELA Atlas screenshot">
+          <img src="assets/sela.webp" loading="lazy" alt="SELA Atlas travel postcards featuring a plane at sunset, Tegalalang and Venice" draggable="false" data-animation="assets/sela-atlas.gif">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>SELA Atlas</h3><p>Explore 18 destinations through digital postcards.</p></div></div>
+      </article>
+      <article class="project glass" data-title="MrBrew Coffee" inert hidden>
+        <button type="button" class="preview" aria-label="Expand MrBrew Coffee screenshot">
+          <img src="assets/mrbrew.jpg" loading="lazy" alt="Coffee menu with stock levels and an order panel" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>MrBrew Coffee</h3><p>Take orders, check stock and manage café shifts.</p></div><a href="https://github.com/Satar2007/Proyek-Informatika" target="_blank" rel="noopener noreferrer">View code</a></div>
+      </article>
+      <article class="project glass" data-title="LOGCU Diskal" inert hidden>
+        <button type="button" class="preview" aria-label="Expand LOGCU Diskal screenshot">
+          <img src="assets/logcu.webp" loading="lazy" alt="LOGCU Diskal home page with a stone lion and cherry blossoms" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>LOGCU Diskal</h3><p>A walkthrough of how a login form stores a password digest.</p></div></div>
+      </article>
+      <article class="project glass" data-title="SHELITS" inert hidden>
+        <button type="button" class="preview" aria-label="Expand SHELITS screenshot">
+          <img src="assets/shelits.webp" loading="lazy" alt="SHELITS sign-in form beside a pagoda at night" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>SHELITS</h3><p>Send signed messages and verify incoming mail.</p></div></div>
+      </article>
+      <article class="project glass" data-title="Dipasca" inert hidden>
+        <button type="button" class="preview" aria-label="Expand Dipasca screenshot">
+          <img src="assets/dipasca.webp" loading="lazy" alt="Dipasca sign-in screen with an illustration of the Eiffel Tower" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>Dipasca</h3><p>A sign-in screen for a digital correspondence app.</p></div></div>
+      </article>
+      <article class="project glass" data-title="Transkriva" inert hidden>
+        <button type="button" class="preview" aria-label="Expand Transkriva screenshot">
+          <img src="assets/project-transkriva-studio.png" loading="lazy" alt="Transkriva studio with audio controls and transcription settings" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>Transkriva</h3><p>Turn recordings into text locally with Whisper.</p></div><a href="https://github.com/dion1727/Transkriva" target="_blank" rel="noopener noreferrer">View code</a></div>
+      </article>
+      <article class="project glass" data-title="Kriptofull" inert hidden>
+        <button type="button" class="preview" aria-label="Expand Kriptofull screenshot">
+          <img src="assets/project-kriptofull-real.png" loading="lazy" alt="Kriptofull home screen with text and file tools" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>Kriptofull</h3><p>A workspace for encrypting text and files.</p></div><a href="https://github.com/dion1727/ForKrip" target="_blank" rel="noopener noreferrer">View code</a></div>
+      </article>
+      <article class="project glass" data-title="Browser Arcade" inert hidden>
+        <button type="button" class="preview" aria-label="Expand Browser Arcade screenshot">
+          <img src="assets/project-arcade-live.png" loading="lazy" alt="Commit Quest game board and score display" draggable="false">
+          <span class="zoom"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
+        </button>
+        <div class="project-meta"><div><h3>Browser Arcade</h3><p>Play Commit Quest, Pixel Snake and Commit Breaker here.</p></div><a href="#arcade">Play now</a></div>
+      </article>
+    </div>
+    <div class="project-list" role="group" aria-label="Choose a project"><button type="button" aria-pressed="true"><span>SELA Atlas</span><small>Travel atlas</small></button>
+      <button type="button" aria-pressed="false"><span>MrBrew Coffee</span><small>Point of sale</small></button>
+      <button type="button" aria-pressed="false"><span>LOGCU Diskal</span><small>Login demo</small></button>
+      <button type="button" aria-pressed="false"><span>SHELITS</span><small>Signed messages</small></button>
+      <button type="button" aria-pressed="false"><span>Dipasca</span><small>Digital correspondence</small></button>
+      <button type="button" aria-pressed="false"><span>Transkriva</span><small>Audio transcription</small></button>
+      <button type="button" aria-pressed="false"><span>Kriptofull</span><small>Encryption tool</small></button>
+      <button type="button" aria-pressed="false"><span>Browser Arcade</span><small>Games</small></button></div>
+  </div>
+  </div>
 </section>
-<section id="arcade" class="arcade-section"><div class="section-title"><div><div class="kicker">BROWSER ARCADE</div><h2>Take a <em>coding break.</em></h2></div><p>Three games, one playground.</p></div>
+<section id="about" class="wrap about-panel">
+  <div class="scene">
+  <div class="bio">
+    <h2>Hi, I’m Dion.</h2>
+    <p>I’m an Informatics student. I build tools for everyday tasks, from taking a coffee order to turning a recording into a transcript.</p>
+    <p>I also like to see what a browser can do with a bit of physics. Try dragging a ball, then switch on gravity.</p>
+  </div>
+  <div class="orbit-playground glass">
+    <div class="orbit-stage">
+      <canvas id="orbit-canvas" width="820" height="490" aria-label="Drag a ball or tap an empty spot to add one. Use the buttons below to change gravity or reset."></canvas>
+    </div>
+    <div class="orbit-actions"><button type="button" id="orbit-gravity" aria-pressed="false">Gravity off</button><button type="button" id="orbit-add">Add ball</button><button type="button" id="orbit-reset">Reset</button></div>
+  </div>
+  </div>
+</section>
+<section id="moments" class="wrap moments-section" aria-label="Personal photo gallery">
+  <div class="scene">
+  <div class="section-title"><h2>Off the clock.</h2></div>
+  <div class="photos">
+    <button class="photo glass" data-title="Indoors" aria-label="Expand indoor portrait"><img src="assets/moment-1.webp" alt="Dion indoors" loading="lazy" width="960" height="1280"></button>
+    <button class="photo glass" data-title="Outside" aria-label="Expand outdoor portrait"><img src="assets/moment-2.webp" alt="Dion outdoors" loading="lazy" width="960" height="1280"></button>
+    <button class="photo glass" data-title="In class" aria-label="Expand classroom photo"><img src="assets/moment-3.webp" alt="Classmates working on their laptops" loading="lazy" width="740" height="1240"></button>
+  </div>
+  </div>
+</section>
+<section id="expertise" class="wrap expertise">
+  <div class="scene">
+  <div class="section-title"><h2>My toolkit.</h2></div>
+  <dl class="toolkit">
+    <div><dt>Frontend</dt><dd>HTML5, CSS3, JavaScript, responsive design</dd></div>
+    <div><dt>Backend</dt><dd>PHP, Laravel, Python, REST APIs</dd></div>
+    <div><dt>Data</dt><dd>SQL, MySQL, Pandas</dd></div>
+    <div><dt>Workflow</dt><dd>Git, GitHub, VS Code, command line</dd></div>
+  </dl>
+  <div class="learning"><p>I’m exploring machine learning, security and software design.</p><a href="https://github.com/dion1727?tab=repositories" target="_blank" rel="noopener noreferrer">Browse my repositories</a></div>
+  </div>
+</section>
+<section id="arcade" class="wrap arcade-section">
+  <div class="scene"><div class="section-title"><h2>Browser arcade.</h2></div>
  <div class="game-selector" role="group" aria-label="Choose game">
  <button id="mode-quest" data-intent="Select game" data-intent-icon="play" class="game-option active" aria-pressed="true" type="button"><span class="option-icon">◕</span><span><b>Commit Quest</b><small>Collect GitHub tiles</small></span></button>
  <button id="mode-snake" data-intent="Select game" data-intent-icon="play" class="game-option" aria-pressed="false" type="button"><span class="option-icon">▦</span><span><b>Pixel Snake</b><small>Classic arcade snake</small></span></button>
@@ -106,21 +232,23 @@
  </div>
  <div class="play-layout"><div class="game-main glass motion-lit" data-mode="quest"><div class="game-topline"><div><span class="game-dot"></span> ARCADE / <span id="game-top-title">COMMIT QUEST</span></div><span class="game-top-badge">3 PLAYABLE GAMES</span></div>
  <div class="hud"><div><small>SCORE</small><strong id="score">0000</strong></div><div><small>BEST</small><strong id="best">0000</strong></div><div id="third-label"><small>LIVES</small><strong id="third">3</strong></div><div><small>STATUS</small><strong id="status">READY</strong></div></div>
- <div class="canvas-wrap" data-mode="quest"><canvas id="board" width="690" height="450" aria-label="Playable game area. Controls: arrow keys or WASD." tabindex="0"></canvas><div id="overlay" class="overlay"><div class="overlay-content"><div class="kicker">READY, PLAYER ONE?</div><h3 id="overlay-title">Commit Quest</h3><p id="overlay-message">Collect activity, avoid bugs and aim for a new high score.</p><button id="overlay-start" class="btn btn-primary" type="button">Start game ↗</button></div></div></div>
+ <div class="canvas-wrap" data-mode="quest"><canvas id="board" width="690" height="450" aria-label="Playable game area. Controls: arrow keys or WASD." tabindex="0"></canvas><div id="overlay" class="overlay"><div class="overlay-content"><div class="kicker">READY, PLAYER ONE?</div><h3 id="overlay-title">Commit Quest</h3><p id="overlay-message">Collect activity, avoid bugs and aim for a new high score.</p><button id="overlay-start" class="btn btn-primary" type="button">Start game</button></div></div></div>
  <div class="game-actions"><div class="buttons"><button id="start" type="button" class="btn btn-primary">▶ Start / Restart</button><button id="pause" type="button" class="btn btn-outline" disabled>Ⅱ Pause</button><button id="sound" type="button" class="btn btn-outline" aria-pressed="false">♪ Sound off</button></div><div class="game-speed"><label for="game-speed">SPEED</label><select id="game-speed"><option value="0.8">Relaxed</option><option value="1" selected>Normal</option><option value="1.35">Fast</option></select></div></div>
  <div class="touch" aria-label="Touch and click movement controls"><button type="button" class="ctrl up" data-dir="up" aria-label="Up">↑</button><button type="button" class="ctrl left" data-dir="left" aria-label="Left">←</button><button type="button" class="ctrl down" data-dir="down" aria-label="Down">↓</button><button type="button" class="ctrl right" data-dir="right" aria-label="Right">→</button></div>
  </div>
  <aside class="game-info glass motion-lit"><div class="info-flag">GAME GUIDE <span class="guide-symbol">✳</span></div><h3 id="how-title">Collect your commits.</h3><p id="how-text">Collect commit tiles. Avoid bugs.</p>
  <div class="data-state"><span>GITHUB DATA</span><strong id="data-status">Connecting…</strong><small id="data-updated">Waiting for data</small><button id="refresh-data" type="button">↻ Refresh contribution data</button></div>
  <div class="mini-stat"><div><small>PUBLIC REPOS</small><strong id="public-repos">—</strong></div><div><small>FOLLOWERS</small><strong id="followers">—</strong></div></div>
- <div class="side-bottom"><small>GAMEBOARD STATUS</small><h4 id="stats-title">Awaiting activity data</h4><a href="https://github.com/dion1727?tab=overview" target="_blank" rel="noopener noreferrer">View actual GitHub profile ↗</a></div>
+ <div class="side-bottom"><small>GAMEBOARD STATUS</small><h4 id="stats-title">Awaiting activity data</h4><a href="https://github.com/dion1727?tab=overview" target="_blank" rel="noopener noreferrer">View GitHub profile</a></div>
  <div class="report"><small>ACTIVITY LOG</small><p id="recent-event">Checking GitHub activity...</p></div></aside></div>
- <p class="game-footnote">Contribution data syncs when available. Offline sessions use clearly labeled practice tiles.</p>
+ <p class="game-footnote">Commit Quest and Commit Breaker use practice tiles when activity data is unavailable.</p>
+  </div>
 </section>
-<span id="radar" aria-hidden="true"></span><span id="activity" aria-hidden="true"></span><section class="contributions" id="contributions"><div class="section-title"><div><div class="kicker">GITHUB / LIVE DATA</div><h2>Contribution <em>map.</em></h2></div><p>From my GitHub.</p></div>
+<span id="radar" aria-hidden="true"></span><span id="activity" aria-hidden="true"></span><section class="wrap contributions" id="contributions">
+  <div class="scene"><div class="section-title"><h2>GitHub activity.</h2></div>
 <div class="contribution-layout"><div class="heatmap-box glass motion-lit">
  <div class="section-toolbar"><b>Contribution calendar <span class="calendar-period">/ last 52 weeks</span></b><span id="radar-source" aria-live="polite">FETCHING</span></div>
- <div id="calendar-notice" class="calendar-notice" role="status">Memuat data kontribusi publik…</div>
+ <div id="calendar-notice" class="calendar-notice" role="status">Loading contributions…</div>
  <div class="calendar-scroll" tabindex="0" aria-label="Contribution calendar, scroll sideways to view all weeks">
    <div class="calendar-shell">
      <div class="calendar-label-col"><span class="calendar-month-spacer"></span><div class="calendar-days"><span>Sunday</span><span>Monday</span><span>Tuesday</span><span>Wednesday</span><span>Thursday</span><span>Friday</span><span>Saturday</span></div></div>
@@ -128,34 +256,57 @@
    </div>
  </div>
  <div class="calendar-legend"><span>Older</span><span class="legend-scale"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></span><span>Newer</span></div>
- <div class="day-details" id="day-details" aria-live="polite"><div><strong id="selected-day">Choose a date</strong><span id="selected-count">Click any square to inspect its day.</span></div><div id="selected-activity" class="day-event-list">Latest public activity will appear here when available.</div><a id="selected-github" href="https://github.com/dion1727?tab=overview" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div>
-</div><div class="counts-box glass motion-lit"><div><small id="contribution-count-label">CONTRIBUTIONS</small><strong id="contribution-total">—</strong></div><div><small>ACTIVE DAYS</small><strong id="active-days">—</strong></div><div><small>LAST REFRESH</small><strong id="sync-age">—</strong></div><button type="button" id="refresh-radar">↻ Refresh activity</button></div></div>
-<div class="activity-feed glass motion-lit"><div class="section-toolbar"><b>Recent public activity</b><a href="https://github.com/dion1727?tab=overview" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></div><div id="activity-feed" class="feed-list" aria-live="polite">Loading public GitHub activity...</div></div>
-</section>
-<section class="contact" id="contact"><div class="section-title"><div><div class="kicker">LET'S CONNECT</div><h2>Beyond the <em>code.</em></h2></div><p>Find me online.</p></div><div class="social-grid">
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="https://github.com/dion1727" target="_blank" rel="noopener noreferrer"><span>GH</span><b>GitHub</b><i>↗</i></a>
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="https://www.linkedin.com/in/Dion%20Agung%20Kadang/" target="_blank" rel="noopener noreferrer"><span>IN</span><b>LinkedIn</b><i>↗</i></a>
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="https://www.kaggle.com/dionagungkadang" target="_blank" rel="noopener noreferrer"><span>KG</span><b>Kaggle</b><i>↗</i></a>
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="https://www.instagram.com/dionmrfs_d/" target="_blank" rel="noopener noreferrer"><span>IG</span><b>Instagram</b><i>↗</i></a>
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="https://www.youtube.com/@daizodn9742" target="_blank" rel="noopener noreferrer"><span>YT</span><b>YouTube</b><i>↗</i></a>
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="https://discord.gg/diondn_" target="_blank" rel="noopener noreferrer"><span>DC</span><b>Discord</b><i>↗</i></a>
- <a class="glass social spotlight-surface reveal" data-intent="Open profile" data-intent-icon="external" href="mailto:dion1727agung@gmail.com"><span>@</span><b>Email</b><i>↗</i></a>
- </div></section>
-</main>
-<footer class="cinema-footer">
- <div class="footer-aurora" aria-hidden="true"></div>
- <div class="footer-content">
- <span>© <span id="year">2026</span> Dion Agung Kadang</span>
- <div class="footer-tools">
-  <div class="float-folder" id="float-folder">
-   <button id="folder-handle" class="folder-handle" type="button" aria-expanded="false" aria-controls="folder-links"><span aria-hidden="true">▤</span> Quick links <span class="folder-chevron" aria-hidden="true">⌃</span></button>
-   <div id="folder-links" class="folder-links" inert>
-    <a href="#expertise">Skills</a><a href="#moments">Photos</a><a href="#arcade">Arcade</a><a href="#contributions">Activity</a>
-   </div>
+ <div class="day-details" id="day-details" aria-live="polite"><div><strong id="selected-day">Choose a date</strong><span id="selected-count">Click any square to inspect its day.</span></div><div id="selected-activity" class="day-event-list">Latest public activity will appear here when available.</div><a id="selected-github" href="https://github.com/dion1727?tab=overview" target="_blank" rel="noopener noreferrer">View on GitHub</a></div>
+</div><div class="counts-box glass motion-lit"><div><small id="contribution-count-label">CONTRIBUTIONS</small><strong id="contribution-total">—</strong></div><div><small>ACTIVE DAYS</small><strong id="active-days">—</strong></div><div><small>DATA THROUGH</small><strong id="sync-age">—</strong></div><button type="button" id="refresh-radar">↻ Refresh activity</button></div></div>
+<div class="activity-feed glass motion-lit"><div class="section-toolbar"><b>Recent public activity</b><a href="https://github.com/dion1727?tab=overview" target="_blank" rel="noopener noreferrer">View on GitHub</a></div><div id="activity-feed" class="feed-list" aria-live="polite">Loading public GitHub activity...</div></div>
   </div>
-  <a class="footer-up" href="#top">Back to top ↑</a>
- </div>
- </div>
+</section>
+
+<div class="landing" id="contact">
+<div class="scene landing-body">
+<section class="wrap contact" aria-label="Contact">
+  <div>
+  <h2>Let’s talk.</h2>
+  <a class="email" href="mailto:dion1727agung@gmail.com">dion1727agung@gmail.com<svg class="icon" aria-hidden="true"><use href="#send"/></svg></a>
+  <div class="socials"><a href="https://github.com/dion1727" target="_blank" rel="noopener noreferrer" class="profile github-link"><span class="platform"><svg class="icon mark" aria-hidden="true"><use href="#github"/></svg><span class="track"><span>GitHub</span><span aria-hidden="true">GitHub</span></span><svg class="icon out" aria-hidden="true"><use href="#launch"/></svg></span></a>
+<a href="https://www.linkedin.com/in/Dion%20Agung%20Kadang/" target="_blank" rel="noopener noreferrer" class="profile linkedin-link"><span class="platform"><svg class="icon mark" aria-hidden="true"><use href="#linkedin"/></svg><span class="track"><span>LinkedIn</span><span aria-hidden="true">LinkedIn</span></span><svg class="icon out" aria-hidden="true"><use href="#launch"/></svg></span></a>
+<a href="https://www.kaggle.com/dionagungkadang" target="_blank" rel="noopener noreferrer" class="profile kaggle-link"><span class="platform"><svg class="icon mark" aria-hidden="true"><use href="#kaggle"/></svg><span class="track"><span>Kaggle</span><span aria-hidden="true">Kaggle</span></span><svg class="icon out" aria-hidden="true"><use href="#launch"/></svg></span></a>
+<a href="https://www.instagram.com/dionmrfs_d/" target="_blank" rel="noopener noreferrer" class="profile instagram-link"><span class="platform"><svg class="icon mark" aria-hidden="true"><use href="#instagram"/></svg><span class="track"><span>Instagram</span><span aria-hidden="true">Instagram</span></span><svg class="icon out" aria-hidden="true"><use href="#launch"/></svg></span></a>
+<a href="https://www.youtube.com/@daizodn9742" target="_blank" rel="noopener noreferrer" class="profile youtube-link"><span class="platform"><svg class="icon mark" aria-hidden="true"><use href="#youtube"/></svg><span class="track"><span>YouTube</span><span aria-hidden="true">YouTube</span></span><svg class="icon out" aria-hidden="true"><use href="#launch"/></svg></span></a>
+<a href="https://discord.gg/diondn_" target="_blank" rel="noopener noreferrer" class="profile discord-link"><span class="platform"><svg class="icon mark" aria-hidden="true"><use href="#discord"/></svg><span class="track"><span>Discord</span><span aria-hidden="true">Discord</span></span><svg class="icon out" aria-hidden="true"><use href="#launch"/></svg></span></a></div>
+  </div>
+</section>
+<footer class="wrap">
+  <span>© <span id="year">2027</span> Dion Agung Kadang</span>
+  <div class="footer-tools">
+    <div class="float-folder" id="float-folder">
+      <button type="button" id="folder-handle" aria-expanded="false" aria-controls="folder-links">
+        <span class="folder" aria-hidden="true"><i></i><i></i><i></i></span>
+        Quick links<svg class="icon fold" aria-hidden="true"><use href="#chevron"/></svg>
+      </button>
+      <div id="folder-links" class="folder-links" inert>
+        <a href="#expertise" style="--i:0"><span><svg class="icon " aria-hidden="true"><use href="#skill"/></svg>Skills</span></a>
+        <a href="#moments" style="--i:1"><span><svg class="icon " aria-hidden="true"><use href="#photo"/></svg>Photos</span></a>
+        <a href="#arcade" style="--i:2"><span><svg class="icon " aria-hidden="true"><use href="#gamepad"/></svg>Arcade</span></a>
+        <a href="#contributions" style="--i:3"><span><svg class="icon " aria-hidden="true"><use href="#pulse"/></svg>Activity</span></a>
+      </div>
+    </div>
+    <a class="to-top" href="#top">Back to top<svg class="icon " aria-hidden="true"><use href="#ascend"/></svg></a>
+  </div>
 </footer>
-</div><canvas id="cursor-sparkles" aria-hidden="true"></canvas><script src="game.js" defer></script><script src="radar.js" defer></script><script src="site.js?v=skybound-v7" defer></script><script src="skybound.js?v=7" defer></script><script src="orbit-playground.js?v=10" defer></script><script src="cursor-v11.js?v=11" defer></script>
-<script src="collab-scroll-v14.js?v=14" defer></script></body></html>
+</div>
+</div>
+</main>
+<dialog id="viewer" aria-labelledby="caption">
+  <div class="viewer-frame">
+    <button class="round glass close" type="button" aria-label="Close preview" autofocus><svg class="icon"><use href="#x"/></svg></button>
+    <img alt="" id="full">
+    <div class="viewer-controls">
+      <button class="round glass prev" aria-label="Previous image"><svg class="icon"><use href="#chevron"/></svg></button>
+      <span id="caption" aria-live="polite"></span>
+      <button class="round glass next" aria-label="Next image"><svg class="icon"><use href="#chevron"/></svg></button>
+    </div>
+  </div>
+</dialog>
+</body>
+</html>

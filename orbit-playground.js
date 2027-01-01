@@ -9,48 +9,80 @@
   const gravityButton=document.getElementById('orbit-gravity');
   const addButton=document.getElementById('orbit-add');
   const resetButton=document.getElementById('orbit-reset');
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const quiet=()=>document.documentElement.classList.contains('motion-off');
   let W=450,H=300,pxRatio=1,gravity=false,drag=null,balls=[],raf=0,last=0,inView=false;
-  const colors=['#f47b65','#66b5dc','#8bd2b0','#f7cb78','#7c9cdb','#78c4d6','#d2a8e2','#f7a7af'];
+  const colors=['#ff765f','#369bd7','#153967','#fcaf79','#67cace','#ec796c','#667bbb','#3583b4'];
   let nextColor=0;
   const rnd=(min,max)=>min+Math.random()*(max-min);
   function create(x,y,r){
     if(balls.length>=19)balls.shift();
-    const radius=r||rnd(16,Math.min(32,W/13));
+    const radius=r||rnd(18,Math.min(42,W/11));
     balls.push({x:Math.min(W-radius,Math.max(radius,x)),y:Math.min(H-radius,Math.max(radius,y)),r:radius,vx:rnd(-1.9,1.9),vy:rnd(-1.7,1.7),color:colors[nextColor++%colors.length]});
     request();
   }
   function reset(){
-    balls=[];nextColor=0;
+    balls=[];nextColor=0;drag=null;gravity=false;
+    gravityButton.setAttribute('aria-pressed','false');
+    gravityButton.textContent='Gravity off';
     const count=Math.min(9,Math.max(5,Math.floor(W/65)));
     for(let i=0;i<count;i++){
       const x=(i+.6)/count*W;
-      const y=H*(.35+.22*Math.sin(i*2.1));
-      create(x,y,Math.min(18+((i*7)%12),W/14));
+      const y=H*(.48+.25*Math.sin(i*2.1));
+      create(x,y,Math.min(24+((i*13)%21),W/11,H/5));
     }
     draw();request();
   }
   function resize(){
     const oldW=W,oldH=H;
-    W=Math.max(200,stage.clientWidth);H=Math.max(190,stage.clientHeight);
+    W=Math.max(1,stage.clientWidth);H=Math.max(1,stage.clientHeight);
+    if(W<64||H<64)return;
     pxRatio=Math.min(window.devicePixelRatio||1,2);
     canvas.width=Math.round(W*pxRatio);canvas.height=Math.round(H*pxRatio);
     ctx.setTransform(pxRatio,0,0,pxRatio,0,0);
     if(balls.length){for(const b of balls){b.x=Math.max(b.r,Math.min(W-b.r,b.x*W/oldW));b.y=Math.max(b.r,Math.min(H-b.r,b.y*H/oldH));}}else reset();
     draw();
   }
+  // Paint a reusable glass sphere once per tint, rather than recalculating
+  // reflections for every particle on every frame.
+  const sprites=new Map();
+  function sphere(color){
+    if(sprites.has(color))return sprites.get(color);
+    const tile=document.createElement('canvas');
+    tile.width=tile.height=260;
+    const c=tile.getContext('2d');
+    c.translate(130,130);
+    const shadow=c.createRadialGradient(9,22,8,8,20,108);
+    shadow.addColorStop(0,'#15325b64');
+    shadow.addColorStop(1,'#15325b00');
+    c.fillStyle=shadow;c.fillRect(-130,-130,260,260);
+    const lens=c.createRadialGradient(-13,-15,2,0,0,86);
+    lens.addColorStop(0,'#f8fdff38');
+    lens.addColorStop(.4,color+'75');
+    lens.addColorStop(.77,color+'d4');
+    lens.addColorStop(.91,'#183858bc');
+    lens.addColorStop(.98,color);
+    lens.addColorStop(1,'#ffffffd9');
+    c.fillStyle=lens;c.beginPath();c.arc(0,0,86,0,Math.PI*2);c.fill();
+    c.strokeStyle='#ffffffb8';c.lineWidth=2;c.stroke();
+    const rim=c.createLinearGradient(-55,-68,54,68);
+    rim.addColorStop(0,'white');
+    rim.addColorStop(.46,'#ffffff05');
+    rim.addColorStop(1,'#ffffffcd');
+    c.strokeStyle=rim;c.lineWidth=4;
+    c.beginPath();c.arc(0,0,79,0,Math.PI*2);c.stroke();
+    const glint=c.createLinearGradient(0,-78,0,-14);
+    glint.addColorStop(0,'#fffffff0');glint.addColorStop(1,'#ffffff00');
+    c.fillStyle=glint;c.beginPath();c.ellipse(-20,-43,48,28,-.48,0,Math.PI*2);c.fill();
+    c.fillStyle='#ffffffcc';c.beginPath();c.ellipse(-50,-43,13,6,-.77,0,Math.PI*2);c.fill();
+    c.fillStyle='#ffffff82';c.beginPath();c.ellipse(34,53,26,8,-.55,0,Math.PI*2);c.fill();
+    sprites.set(color,tile);
+    return tile;
+  }
   function draw(){
     ctx.clearRect(0,0,W,H);
     for(const b of balls){
-      const shadow=ctx.createRadialGradient(b.x+b.r*.2,b.y+b.r*.34,b.r*.15,b.x+b.r*.12,b.y+b.r*.28,b.r*1.65);
-      shadow.addColorStop(0,'rgba(40,85,130,.14)');shadow.addColorStop(1,'rgba(40,85,130,0)');
-      ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(b.x,b.y+b.r*.26,b.r*1.65,0,Math.PI*2);ctx.fill();
-      const gradient=ctx.createRadialGradient(b.x-b.r*.45,b.y-b.r*.5,1,b.x,b.y,b.r*1.15);
-      gradient.addColorStop(0,'#ffffff');gradient.addColorStop(.15,b.color);gradient.addColorStop(1,'#315d80');
-      ctx.shadowColor='rgba(37,78,112,.22)';ctx.shadowBlur=12;
-      ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();
-      ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1;ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.56)';ctx.beginPath();ctx.ellipse(b.x-b.r*.34,b.y-b.r*.38,b.r*.22,b.r*.1,-.6,0,Math.PI*2);ctx.fill();
+      const r=b.r*130/86;
+      ctx.drawImage(sphere(b.color),b.x-r,b.y-r,r*2,r*2);
     }
   }
   function step(dt){
@@ -59,7 +91,8 @@
       if(drag?.ball===b)continue;
       if(gravity)b.vy+=.17*frame;
       else{b.vx+=Math.sin(performance.now()*.0004+b.r)*.004*frame;b.vy+=Math.cos(performance.now()*.0004+b.r)*.004*frame;}
-      b.vx*=gravity?.996:.999;b.vy*=gravity?.996:.999;
+      const resistance=(gravity?.996:.999)**frame;
+      b.vx*=resistance;b.vy*=resistance;
       b.x+=b.vx*frame;b.y+=b.vy*frame;
       if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.92;}
       if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.92;}
@@ -81,10 +114,11 @@
   }
   function animate(ts){raf=0;if(!inView||document.hidden){last=0;return;}
     const dt=Math.min(38,last?ts-last:16.667);last=ts;
-    if(!reduced.matches&&!document.documentElement.classList.contains('motion-off'))step(dt);
-    draw();request();
+    if(!quiet())step(dt);
+    draw();
+    if(!quiet())request();
   }
-  function request(){if(inView&&!raf)raf=requestAnimationFrame(animate);}
+  function request(){if(inView&&!document.hidden&&!raf)raf=requestAnimationFrame(animate);}
   function loc(e){const rect=canvas.getBoundingClientRect();return{x:(e.clientX-rect.left)*W/rect.width,y:(e.clientY-rect.top)*H/rect.height};}
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0 && e.pointerType==='mouse')return;
@@ -92,7 +126,7 @@
     let b=[...balls].reverse().find(b=>Math.hypot(b.x-x,b.y-y)<=b.r+5);
     if(!b){create(x,y);b=balls[balls.length-1];}
     drag={ball:b,pointer:e.pointerId,lastX:x,lastY:y,lastTime:performance.now()};
-    b.x=x;b.y=y;b.vx=0;b.vy=0;
+    b.x=Math.min(W-b.r,Math.max(b.r,x));b.y=Math.min(H-b.r,Math.max(b.r,y));b.vx=0;b.vy=0;
     canvas.setPointerCapture(e.pointerId);request();
   });
   canvas.addEventListener('pointermove',e=>{
@@ -107,6 +141,10 @@
   gravityButton?.addEventListener('click',()=>{
     gravity=!gravity;gravityButton.setAttribute('aria-pressed',String(gravity));gravityButton.textContent=gravity?'Gravity on':'Gravity off';
     if(gravity)balls.forEach(b=>b.vy-=1.6);
+    if(quiet()){
+      // With animation off show the settled state immediately.
+      for(let i=0;i<120;i++)step(16.667);
+    }
     request();
   });
   addButton?.addEventListener('click',()=>create(rnd(25,W-25),rnd(25,H-25)));
@@ -114,6 +152,7 @@
   if('ResizeObserver' in window)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
   if('IntersectionObserver' in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;if(inView){last=0;request();}},{threshold:.04}).observe(stage);
   else inView=true;
+  window.addEventListener('motionchange',()=>{last=0;request();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=0;request();}});
   resize();
 })();

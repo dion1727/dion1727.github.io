@@ -1,13 +1,8 @@
-# Pemeriksaan sebelum GitHub Public
+# Sebelum menerbitkan Skybound
 
-Foto pribadi dan tautan sosial **sengaja dipertahankan sesuai permintaan pemilik portofolio**. Foto itu dapat diunduh orang lain ketika repository Public. Hanya data privat dari komputer dan file development rahasia yang tidak boleh masuk.
-
-## Periksa sebelum commit
-
-1. Folder ini hanya berisi sumber website dan aset yang ditampilkan di browser. Jangan tambahkan `.env`, file token, SSH/private keys, password, foto lain dari laptop, arsip lokal, database, file audio, rekaman, atau hasil transkrip.
-2. Cek tab **Changes** di GitHub Desktop; pastikan tidak ada nama pengguna Windows, lokasi direktori `C:\Users\...`, atau screenshot terminal/desktop berisi data sensitif.
-3. Repo lama bisa masih menyimpan file yang pernah di-commit; `.gitignore` tidak membersihkan riwayat Git. Periksa tab **History** jika pernah memasukkan data pribadi.
-4. Foto `assets/moment-1.webp`, `moment-2.webp`, `moment-3.webp` dan tautan sosial dipertahankan sesuai permintaan. Hapus secara manual jika suatu hari tidak ingin publik.
-5. GitHub Pages gunakan Settings → Pages → Deploy from a branch → `main` / `(root)` dan upload **isi folder**, bukan ZIP atau folder pembungkus.
-
-Catatan: `data/contributions.json` menyimpan data aktivitas GitHub yang bersifat publik, bukan file dari laptop.
+- [ ] Periksa tiga foto di `assets/moment-1.webp` hingga `assets/moment-3.webp`. Pastikan orang lain yang terlihat di dalamnya setuju fotonya dibagikan. Siapa pun bisa menyimpan gambar dari situs publik.
+- [ ] Tinjau tangkapan layar proyek dalam ukuran penuh. Cek nama, alamat email, dan data yang tampil di dalam aplikasi.
+- [ ] Pastikan semua tautan proyek, akun sosial, dan alamat kontak memang ingin dibagikan.
+- [ ] Periksa daftar perubahan dan riwayat repositori. Hindari memasukkan token, kata sandi, kunci pribadi, arsip laptop, dan transkrip. Aturan di `.gitignore` hanya berlaku untuk file yang belum dilacak Git.
+- [ ] Tinjau alur kerja sinkronisasi kalender di `.github/workflows/`. Alur kerja ini memakai izin tulis untuk memperbarui `data/contributions.json`.
+- [ ] Buka versi lokal, cek navigasi dan gambar, lalu pastikan `index.html` serta folder `assets` berada di direktori publikasi yang sama.

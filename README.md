@@ -1,86 +1,69 @@
-<div align="center">
+<a href="https://dion1727.github.io/"><img src="docs/skybound.svg" alt="Dion Agung Kadang — Ideas. Built to move." width="100%"></a>
 
-# SKYBOUND
+# Skybound · Dion Agung Kadang
 
-**Dion Agung Kadang · Interactive Developer Portfolio**
+[Portofolio](https://dion1727.github.io/) · [Proyek](https://dion1727.github.io/#work) · [Arcade](https://dion1727.github.io/#arcade) · [GitHub](https://github.com/dion1727)
 
-[Website](https://dion1727.github.io/) · [GitHub](https://github.com/dion1727) · [Projects](https://github.com/dion1727?tab=repositories)
+Gerakkan kursor di atas **BUILT TO**. Partikel huruf akan menjauh, lalu kembali ke tempatnya. Ketuk judul untuk menerbangkan dua pesawat kertas dan mengirim gelombang melewati huruf. Saat kamu menggulir, pesawat kertas bergerak mengikuti jarak gulir. Berhenti di mana saja untuk membaca, termasuk di antara dua bagian. Gulir ke atas untuk menelusuri jalur yang sama ke arah sebaliknya.
 
-<img src="docs/previews/01-hero.png" alt="Hero Skybound dengan awan bergerak dan navigasi" width="100%">
+## Jelajahi situs
 
-</div>
-
-## Live editing saat scroll
-
-Judul tiap bagian **berawal kecil**, lalu **membesar mengikuti arah scroll**. Cursor editor bergerak seperti sedang menarik handle, dan bingkai menghilang saat ukuran mencapai 100%. Saat scroll naik, proses berjalan terbalik dengan halus.
-
-<div align="center"><img src="docs/previews/scroll-live-editing-v14.gif" alt="Animasi nyata scroll-to-resize: teks membesar dan cursor editor bergerak" width="100%"></div>
-
-## Lihat tampilannya
-
-<table>
-<tr><td width="50%"><img src="docs/previews/04-projects.png" alt="Carousel project" width="100%"><br><b>Work</b> — empat project dalam carousel yang bisa digeser.</td>
-<td width="50%"><img src="docs/previews/05-personal-gallery.png" alt="Galeri tiga foto pribadi" width="100%"><br><b>Photos</b> — tiga foto personal, spotlight dan lightbox.</td></tr>
-<tr><td width="50%"><img src="docs/previews/06-arcade.png" alt="Arena game" width="100%"><br><b>Arcade</b> — Commit Quest, Pixel Snake, Commit Breaker.</td>
-<td width="50%"><img src="docs/previews/07-github-activity.png" alt="Kalender kontribusi GitHub" width="100%"><br><b>Activity</b> — kalender tanggal dan aktivitas publik ketika data tersedia.</td></tr>
-</table>
-
-## Interaksi
-
-- Awan bergerak, teks hero bereaksi terhadap cursor, efek sparkle yang tidak menghalangi klik.
-- **Live editing** untuk judul Work, About, Photos, Skills, Arcade, Activity, dan Contact; cursor editor bergerak seiring pembesaran.
-- Carousel project, kartu 3D, efek spotlight dan hover pada foto.
-- Playground bola dengan drag, gravity, tambah bola, dan reset.
-- Tiga game JavaScript yang benar-benar dapat dimainkan, termasuk papan kontribusi.
-- Tombol **Motion on/off** untuk efek gerak, dukungan `prefers-reduced-motion`, serta layout responsif.
-- Tautan GitHub, LinkedIn, Kaggle, Instagram, YouTube, Discord, dan Email seperti versi portofolio sebelumnya.
+- **Selected work** menampilkan delapan proyek. Pilih nama proyek, geser gambar ke samping, atau gunakan tombol panah. Kamu tetap bisa menggulir ke bawah saat jari menyentuh gambar. Ketuk gambar untuk memperbesar dan tekan Esc untuk menutup.
+- **Off the clock** berisi tiga foto. Di bagian profil, seret bola atau ubah gravitasinya.
+- **Browser arcade** menyediakan Commit Quest, Pixel Snake, dan Commit Breaker. Gunakan kontrol sentuh atau keyboard.
+- **Contact** menampilkan enam tautan sosial. Sorot tautan untuk memunculkan warna platform dan animasi huruf. Buka **Quick links** di bawahnya untuk menampilkan empat pintasan. Tekan Esc untuk menutupnya.
+- **Navigasi** menandai bagian yang sedang dibaca. Di desktop, klik tautan atau seret lensa kaca ke nama tujuan. Saat Motion aktif, perpindahan penuh lewat menu berlangsung sekitar dua detik. Gulir atau sentuh layar untuk menghentikan animasinya.
+- **Motion** mengatur animasi. Dalam kedua mode, kamu bebas menggulir tanpa pindah otomatis ke bagian berikutnya. Jejak kursor hanya muncul di ruang kosong di belakang konten dan menghilang ketika kursor melewati teks atau tombol. Situs mengikuti preferensi gerak perangkat saat pertama dibuka.
 
 ## Jalankan di komputer
 
-Website ini **HTML, CSS, JavaScript**; tidak membutuhkan npm, React, atau server backend.
+Ekstrak ZIP dan buka folder yang berisi `index.html`. Situs statis ini sudah menyertakan hasil kompilasi komponen React. Kamu bisa langsung menjalankannya tanpa memasang Node.js. Font dan gambar sudah tersedia di folder `assets`.
 
-Buka folder ini di VS Code, lalu jalankan `JALANKAN_WEBSITE_LOKAL.bat`. Atau gunakan terminal:
+Di Windows dengan Python 3 terpasang, klik dua kali `JALANKAN_WEBSITE_LOKAL.bat`. Di macOS atau Linux, jalankan perintah berikut dari folder situs.
 
-```powershell
-py -m http.server 8000
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Buka **http://localhost:8000/**. Jika port 8000 sedang digunakan, hentikan server lain atau gunakan port berbeda.
+Buka [127.0.0.1:8000](http://127.0.0.1:8000/). Tekan Ctrl+C di terminal untuk menghentikan server.
 
-## Publikasikan ke GitHub Pages
+## Perbarui portofolio
 
-1. Clone repository `dion1727.github.io` di GitHub Desktop.
-2. Coba website secara lokal dan backup versi yang sedang online.
-3. Salin **isi folder project ini** ke root repository, tidak termasuk folder pembungkus atau file ZIP.
-4. Cek tab **Changes**, commit, lalu **Push origin**. Bila ada commit baru di GitHub, lakukan Fetch/Pull terlebih dahulu dan selesaikan konflik jika muncul.
-5. Pastikan **Settings → Pages → Deploy from a branch → `main` / `(root)`**.
-6. Buka [dion1727.github.io](https://dion1727.github.io/). Bila masih lama, gunakan **Ctrl + Shift + R**.
+| Bagian | Berkas |
+| --- | --- |
+| Profil, tautan, daftar dan gambar proyek | `index.html` dan `assets/` |
+| Tata letak, kaca, pesawat kertas | `styles.css` |
+| Bentuk huruf dan gerak partikel | `particles.js` |
+| Navigasi, galeri dan pengaturan gerak | `site.js` |
+| Transisi kamera, awan, pintasan dan tautan sosial | `flight.js` dan `flight.css` |
+| Jejak kursor dan animasi ketukan | `stardust.js` |
+| Ilustrasi langit dan awan | `assets/sky.svg` dan `assets/cloud.svg` |
+| Kaca navigasi, lensa dan tombol galeri | `components/GlassSurface.jsx`, `components/GlassSurface.css` dan `components/Skybound.jsx` |
+| Transisi proyek | `components/ProjectGallery.jsx`, `components/LiquidDrag.jsx` dan `components/LiquidDrag.css` |
+| Permainan, simulasi bola, kalender | `game.js`, `orbit-playground.js`, `radar.js`, `play.css` |
+| Sampul README | `docs/skybound.svg` |
 
-## Privasi: apa yang dibersihkan dan dipertahankan
+Untuk mengubah urutan proyek, sesuaikan urutan gambar beserta deskripsinya dan daftar tombol di `#project-rail`. Jika repositori SELA Atlas, LOGCU Diskal, SHELITS atau Dipasca sudah siap dibagikan, tambahkan tautan di bagian `.project-meta` masing-masing.
 
-**Sesuai permintaan pemilik, tiga foto asli dan tautan sosial tetap ada.** Foto `assets/moment-1.webp` sampai `moment-3.webp` memang dimaksudkan tampil di halaman publik. Pengunjung GitHub Pages dapat melihat atau mengunduhnya. Foto ketiga juga menampilkan orang lain; pastikan boleh dipublikasikan.
+## Mengubah komponen React
 
-Paket ini tidak menyertakan file konfigurasi rahasia komputer, token, database lokal, cache, password, rekaman, atau hasil transkrip. `.gitignore` membatasi file lokal yang tidak boleh terunggah. Tidak ada informasi direktori pribadi Windows di source project.
+Komponen ini diadaptasi dari [React Bits](https://reactbits.dev/). LiquidDrag beralih antarpratinjau proyek dalam 0,85 detik dan menggunakan Canvas 2D jika WebGL 2 tidak tersedia. GlassSurface, GlassGroup, dan GlassLens memakai versi ringan khusus navigasi dan tombol galeri. Efek pembiasan memakai filter browser untuk menghindari penggambaran ulang seluruh halaman ketika digulir. Tampilan kaca bisa sedikit berbeda di tiap browser.
 
-> **Penting:** `.gitignore` tidak menghapus file sensitif yang *pernah* di-commit sebelumnya. Periksa riwayat Git dan ikuti [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md) sebelum publikasi.
+File `surfaces.js` dan `surfaces.css` sudah siap dipakai, termasuk di GitHub Pages. Untuk mengubah kode React di `components/`, pasang Node.js dan jalankan dari folder yang berisi `package.json`.
 
-## Berkas utama
-
-```text
-index.html                 Website utama
-styles.css, skybound.css   Tampilan dasar dan awan
-collab-motion-v14.css      Bingkai editor & gerakan visual
-collab-scroll-v14.js       Resize teks mengikuti scroll
-site.js, skybound.js       Navigasi, interaksi dan carousel
-cursor-v11.js             Sparkle cursor
-orbit-playground.js        Playground bola
-game.js                    Ketiga game
-radar.js                   Contribution activity
-data/                      Data kontribusi publik
-assets/                    Logo, screenshot project, tiga foto personal
-docs/previews/             Screenshot dan animasi README
+```sh
+npm install
+npm run build
 ```
 
-`components/ui/` berisi komponen React sebagai **referensi**, bukan dependensi website statis ini.
+Perintah ini menyusun ulang kedua file dari `components/Skybound.jsx` beserta semua impor CSS. Simpan keduanya bersama perubahan kode sumber. Folder `node_modules` hanya diperlukan di komputer pengembangan.
 
-<div align="center"><sub>Code • Build • Play · @dion1727</sub></div>
+Paket menyertakan React dan React DOM 19.2.7, JSX Runtime dan Scheduler. Lihat `LICENSE-react.txt` untuk lisensinya.
+
+## GitHub Pages
+
+1. Simpan salinan versi lama. Salin isi paket ini ke direktori utama repositori `dion1727.github.io`, termasuk `.nojekyll` dan folder `.github`. Pastikan `index.html` berada di tingkat teratas.
+2. Periksa [daftar sebelum publikasi](PUBLIC_RELEASE_CHECKLIST.md), khususnya foto, tangkapan layar, dan kontak. Tinjau perubahan, lalu commit dan push.
+3. Di **Settings → Pages**, pilih **Deploy from a branch → main → /(root)** bila memakai publikasi dari cabang utama.
+
+Kalender dapat memakai salinan terakhir di `data/contributions.json` saat layanan aktivitas GitHub tidak merespons. Jika GitHub Actions aktif dan punya izin tulis, alur kerja `sync-contributions.yml` mengecek data publik setiap jam dan menyimpan perubahan pada berkas tersebut.
