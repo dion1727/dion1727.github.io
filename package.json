@@ -1,0 +1,15 @@
+{
+  "name": "skybound-portfolio",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild components/Skybound.jsx --bundle --minify --format=iife --target=es2020 --jsx=automatic --legal-comments=inline --outfile=surfaces.js"
+  },
+  "dependencies": {
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}

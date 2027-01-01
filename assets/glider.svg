@@ -1,0 +1,14 @@
+<svg viewBox="0 0 200 150" width="200" height="150" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="tail" x2="0.85" y2="0.6"><stop stop-color="#5394cc"/><stop offset=".31" stop-color="#a1c8ed"/><stop offset="1" stop-color="#f0fcff"/></linearGradient>
+    <linearGradient id="wing" x2="0.8" y2="0.4"><stop stop-color="#c6e2fc"/><stop offset=".68" stop-color="#f3fbff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="1" x2="0.83" y2="0"><stop stop-color="#a6c8ef"/><stop offset=".36" stop-color="#e8f5ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <linearGradient id="shade" x2=".8" y2=".5"><stop stop-color="#366fae"/><stop offset="1" stop-color="#a3c5e9"/></linearGradient>
+  </defs>
+  <path d="M7 56 195 7 63 85Z" fill="url(#wing)" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="m63 84 132-77-120 116Z" fill="url(#tail)"/>
+  <path d="M75 123 82 91 195 7Z" fill="url(#shade)"/>
+  <path d="M82 91 195 7 144 142Z" fill="url(#front)" stroke="#f1faff" stroke-linejoin="round"/>
+  <path d="M144 142 195 7 154 126Z" fill="#fff" fill-opacity=".7"/>
+  <path d="m106 110 15-6-7 13-3-5Z" fill="#ff694e"/>
+</svg>
